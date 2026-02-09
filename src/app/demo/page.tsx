@@ -1,10 +1,9 @@
 'use client';
 
 import { useState } from 'react';
-import PersonaCard from '@/components/PersonaCard';
+import PersonaCard, { cardThemes } from '@/components/PersonaCard';
 import html2canvas from 'html2canvas';
 
-// Demo 数据用于测试
 const demoPersonas = [
   {
     name: 'Arvin',
@@ -38,9 +37,13 @@ const demoPersonas = [
   },
 ];
 
+/* Confidant arcana labels for each persona */
+const confidantLabels = ['I - THE MAGICIAN', 'II - THE PRIESTESS', 'III - THE EMPRESS'];
+
 export default function DemoPage() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [sharing, setSharing] = useState(false);
+  const [selectedTheme, setSelectedTheme] = useState('phantom');
   const persona = demoPersonas[currentIndex];
 
   const handleShare = async () => {
@@ -66,44 +69,142 @@ export default function DemoPage() {
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 flex flex-col items-center justify-center p-8">
-      <h1 className="text-white text-2xl font-bold mb-8">Demo 模式</h1>
+    <main className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden px-4 py-12">
+      {/* Background */}
+      <div className="p5r-bg-stripes" aria-hidden="true" />
+      <div className="p5r-halftone" aria-hidden="true" />
 
-      {/* Card */}
-      <PersonaCard {...persona} />
+      {/* Decorative elements */}
+      <div
+        className="p5r-ink-bg"
+        style={{ top: '15%', left: '-8%', width: '280px', height: '280px' }}
+        aria-hidden="true"
+      />
+      <div
+        className="absolute top-0 left-[8%] w-[2px] h-full bg-p5r-red/8 -skew-x-12"
+        aria-hidden="true"
+      />
+      <div
+        className="absolute top-0 right-[15%] w-[2px] h-full bg-p5r-red/5 skew-x-6"
+        aria-hidden="true"
+      />
 
-      {/* Switch Persona */}
-      <div className="flex gap-2 mt-8">
+      {/* Page Header */}
+      <div className="relative z-10 mb-6 text-center p5r-animate-slam p5r-delay-1">
+        <div className="flex items-center justify-center gap-3 mb-2">
+          <div className="p5r-red-bar" />
+          <span className="text-p5r-red text-xs font-bold uppercase tracking-[0.3em]">
+            SELECT CONFIDANT
+          </span>
+          <div className="p5r-red-bar" />
+        </div>
+        <h1
+          className="text-3xl sm:text-5xl font-black italic uppercase text-p5r-white tracking-tight"
+          style={{ textShadow: '3px 3px 0 #DC0000' }}
+        >
+          DEMO 模式
+        </h1>
+      </div>
+
+      {/* Confidant Selector Tabs — P5R angular style */}
+      <div className="relative z-10 flex items-center gap-1 sm:gap-2 mb-8 p5r-animate-slide-left p5r-delay-2">
         {demoPersonas.map((p, i) => (
           <button
             key={i}
             onClick={() => setCurrentIndex(i)}
-            className={`px-4 py-2 rounded-full text-sm transition-all ${
-              i === currentIndex
-                ? 'bg-white text-gray-900'
-                : 'bg-white/10 text-white hover:bg-white/20'
-            }`}
+            className={`
+              relative px-4 sm:px-6 py-3 sm:py-4 font-bold uppercase text-sm sm:text-base
+              tracking-wider transition-all duration-200
+              p5r-tab-clip
+              ${i === currentIndex
+                ? 'bg-p5r-red text-white shadow-[0_0_20px_rgba(220,0,0,0.4)] -skew-x-2 scale-105 z-10'
+                : 'bg-p5r-black-soft text-p5r-white/50 hover:bg-p5r-gray hover:text-p5r-white/80 hover:-skew-x-2'
+              }
+            `}
           >
-            {p.name}
+            {/* Active indicator diamond */}
+            {i === currentIndex && (
+              <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 bg-p5r-yellow rotate-45" />
+            )}
+
+            {/* Confidant info */}
+            <div className="flex flex-col items-center gap-0.5">
+              <span className="text-[10px] sm:text-xs opacity-60 tracking-[0.2em]">
+                {confidantLabels[i]}
+              </span>
+              <span>{p.name}</span>
+            </div>
           </button>
         ))}
       </div>
 
-      {/* Actions */}
-      <div className="flex gap-4 mt-6">
+      {/* Theme Selector */}
+      <div className="relative z-10 mb-6 p5r-animate-fade-up p5r-delay-3">
+        <div className="flex items-center justify-center gap-2 mb-3">
+          <span className="text-p5r-white/30 text-xs font-bold uppercase tracking-[0.2em]">
+            CARD STYLE
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-1 max-w-md">
+          {cardThemes.map((theme) => (
+            <button
+              key={theme.id}
+              onClick={() => setSelectedTheme(theme.id)}
+              className={`
+                px-2 sm:px-3 py-1.5 text-[10px] sm:text-xs font-bold uppercase
+                tracking-wider transition-all duration-200
+                p5r-tab-clip
+                ${selectedTheme === theme.id
+                  ? 'bg-p5r-red text-white -skew-x-2'
+                  : 'bg-p5r-black-soft text-p5r-white/40 hover:bg-p5r-gray hover:text-p5r-white/70'
+                }
+              `}
+            >
+              {theme.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Card */}
+      <div className="relative z-10 p5r-animate-pop p5r-delay-4">
+        <PersonaCard {...persona} cardTheme={selectedTheme} />
+      </div>
+
+      {/* Action Buttons */}
+      <div className="relative z-10 flex flex-col sm:flex-row items-center gap-4 mt-8 p5r-animate-fade-up p5r-delay-5">
         <button
           onClick={handleShare}
           disabled={sharing}
-          className="flex items-center gap-2 bg-white text-gray-900 font-semibold px-6 py-3 rounded-full hover:bg-gray-100 transition-all disabled:opacity-50"
+          className="p5r-menu-item-secondary disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {sharing ? '⏳' : '📥'} 保存图片
+          <span className="font-black text-sm">
+            {sharing ? '...' : '//'}
+          </span>
+          <span>保存图片</span>
         </button>
-        <a
-          href="/"
-          className="flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold px-6 py-3 rounded-full hover:from-purple-600 hover:to-pink-600 transition-all"
-        >
-          🚀 生成我的
+
+        <a href="/" className="p5r-menu-item">
+          <span className="font-black">&gt;&gt;</span>
+          <span>生成我的</span>
         </a>
+      </div>
+
+      {/* Back link */}
+      <a
+        href="/"
+        className="relative z-10 mt-6 text-p5r-white/30 hover:text-p5r-yellow text-sm font-bold uppercase tracking-wider transition-colors duration-200 font-sans"
+      >
+        &lt; 返回首页
+      </a>
+
+      {/* Chain decoration */}
+      <div className="relative z-10 p5r-chain mt-10 p5r-animate-fade-up p5r-delay-6" aria-hidden="true">
+        <div className="p5r-chain-link" />
+        <div className="p5r-chain-link" />
+        <div className="p5r-chain-link" />
+        <div className="p5r-chain-link" />
+        <div className="p5r-chain-link" />
       </div>
     </main>
   );
